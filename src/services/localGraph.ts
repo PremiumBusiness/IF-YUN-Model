@@ -7,7 +7,7 @@ const edge = (source: string, target: string): FlowEdge => ({id: uid('e'), sourc
 
 export function localGraph(text: string, project: Project | null) {
   if (!project) {
-    const steps = text.split(/(?:\n+|[.;;]\s+|\s*(?:→|->)\s*|\s+ולאחר מכן\s+)/).map(clean).filter(Boolean)
+    const steps = text.split(/(?:\n+|[.;]\s+|\s*(?:→|->)\s*|\s+ולאחר מכן\s+)/).map(clean).filter(Boolean)
     const nodes = [node('start','התחלה'), ...steps.map(s => node('process', s.slice(0, 100))), node('end','סיום')]
     steps.forEach((s,i) => { if(s.length > 100) nodes[i+1].details = s })
     return validateGenerated({title: steps[0]?.slice(0,70),nodes,edges:nodes.slice(1).map((n,i)=>edge(nodes[i].id,n.id))})
@@ -17,6 +17,24 @@ export function localGraph(text: string, project: Project | null) {
     if(found.length !== 1) throw new Error('יש לציין שם צומת ייחודי כפי שהוא מופיע בתרשים.')
     return found[0]
   }
+  const link = text.match(/^(?:חבר|חברי|חברו)\s+(?:את )?(.+?)\s+(?:אל |ל[־-]?)(.+?)(?:\s+עם התווית (.+))?$/)
+  if (link) {
+    const source = find(link[1]), target = find(link[2])
+    const label = clean(link[3] || '')
+    if (project.edges.some(e => e.source === source.id && e.target === target.id && e.label === label))
+      throw new Error('החיבור הזה כבר קיים בתרשים.')
+    return validateGenerated({...project, edges: [...project.edges, {...edge(source.id, target.id), label}]})
+  }
+  const split = text.match(/^(?:פצל|פצלי)\s+(?:את )?(?:השלב |שלב )?(.+?)\s+ל[־-]?(.+?)\s+(?:ואז |ו[־-])(.+)$/)
+  if (split) {
+    const target = find(split[1])
+    if (target.type !== 'process') throw new Error('אפשר לפצל צומת מסוג פעולה.')
+    const second = node('process',split[3])
+    return validateGenerated({...project, nodes:[...project.nodes.map(n=>n.id===target.id ? {...n,label:clean(split[2])}:n),second],
+      edges:[...project.edges.map(e=>e.source===target.id ? {...e,source:second.id}:e),edge(target.id,second.id)]})
+  }
+  const insertAt = text.match(/^(?:הוסף|הוסיפי|הוסיפו)\s+(שלב|פעולה|מעוין(?: בדיקה)?|החלטה)\s+(לפני|אחרי)\s+(.+?)\s*[:：]\s*(.+)$/)
+  if (insertAt) return localGraph('הוסף '+insertAt[1].replace(' בדיקה','')+' '+insertAt[4]+' '+insertAt[2]+' '+insertAt[3],project)
   const rename = text.match(/^(?:שנה|שני|שנו|החלף)\s+(?:את\s+)?(?:השם של |שם הצומת |שם השלב )?(.+?)\s+ל[־-]?\s*(.+)$/)
   if(rename) {
     const target = find(rename[1])
@@ -41,5 +59,5 @@ export function localGraph(text: string, project: Project | null) {
     edges.push(before ? edge(n.id,anchor.id):edge(anchor.id,n.id))
     return validateGenerated({...project,nodes:[...project.nodes,n],edges})
   }
-  throw new Error('אפשר לכתוב ״הוסף שלב אישור לפני הסיום״, ״שנה אישור לבדיקה״ או ״מחק אישור״. להוראה חופשית אפשר להמשיך ב־ChatGPT.')
+  throw new Error('אפשר לכתוב ״הוסף שלב אישור לפני הסיום״, ״שנה אישור לבדיקה״ או ״מחק אישור״. אפשר גם לכתוב ״חבר אישור אל סיום״.')
 }

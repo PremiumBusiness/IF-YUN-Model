@@ -149,7 +149,6 @@ function Workspace() {
         try { applyResult(job, localGraph(text, job.request.current)) }
         catch (error) {
           notice(error instanceof Error ? error.message : 'לא ניתן להחיל את השינוי.')
-          setPending(job)
         }
       }
       return

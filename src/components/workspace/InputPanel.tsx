@@ -10,7 +10,6 @@ import {
   FileUp,
   ImagePlus,
   NotebookPen,
-  Files,
   Bold,
   Italic,
   List,
@@ -20,10 +19,9 @@ import {
   LoaderCircle,
   FileText,
   Image as Picture,
-  FlaskConical,
+  MessageSquareText,
   KeyRound,
   Shapes,
-  ChevronDown,
   PanelRightClose,
 } from 'lucide-react'
 import {
@@ -84,7 +82,6 @@ type Props = {
   hasKey: boolean
   busy: boolean
   onGenerate: (text: string, image: ImageInput | null) => void
-  onExamples: () => void
   onAdd: (k: Kind) => void
   onSettings: () => void
   notice: (s: string) => void
@@ -159,7 +156,6 @@ function TextEditor({
         role="textbox"
         aria-label="תיאור התהליך"
         aria-multiline="true"
-        data-placeholder="תארו את שלבי התהליך, את הגורמים המעורבים ואת נקודות ההחלטה…"
         onInput={input}
         onPaste={(e) => {
           e.preventDefault()
@@ -177,7 +173,6 @@ export function InputPanel({
   hasKey,
   busy,
   onGenerate,
-  onExamples,
   onAdd,
   onSettings,
   notice,
@@ -196,11 +191,7 @@ export function InputPanel({
   const picker = useRef<HTMLInputElement>(null),
     seq = useRef(0)
   const setSpec = (v: string) =>
-    change((p) =>
-      p.specification === v
-        ? p
-        : { ...p, specification: v, exampleId: undefined },
-    )
+    change((p) => (p.specification === v ? p : { ...p, specification: v }))
   useEffect(() => {
     seq.current++
     setImage(null)
@@ -366,11 +357,6 @@ export function InputPanel({
               </span>
             )}
             <TextEditor value={spec} onChange={setSpec} notify={notice} />
-            <button className="load-example" onClick={onExamples}>
-              <Files size={15} />
-              טעינת אפיון לדוגמה
-              <ChevronDown size={13} />
-            </button>
           </>
         ) : (
           <>
@@ -398,7 +384,6 @@ export function InputPanel({
               rows={3}
               maxLength={6000}
               value={context}
-              placeholder="למשל, הוסיפו בדיקת תקינות לאחר שלב הקליטה…"
               onChange={(e) => setContext(e.target.value)}
             />
           </>
@@ -444,16 +429,16 @@ export function InputPanel({
       <div className="mode-area">
         <div className="mode-text">
           <span className="mode-icon">
-            {hasKey ? <KeyRound size={17} /> : <FlaskConical size={17} />}
+            {hasKey ? <KeyRound size={17} /> : <MessageSquareText size={17} />}
           </span>
           <div>
-            <strong>{hasKey ? 'חיבור Gemini מוגדר' : 'מצב הדגמה'}</strong>
+            <strong>{hasKey ? 'OpenAI API' : 'עבודה מקומית'}</strong>
             <small>
-              {hasKey ? 'יצירה ועדכון בעזרת AI' : 'עריכה וייצוא זמינים'}
+              {hasKey ? 'יצירה ועדכון אוטומטיים' : 'עריכת טקסט ללא התחברות'}
             </small>
           </div>
         </div>
-        <button onClick={onSettings}>{hasKey ? 'ניהול' : 'חיבור AI'}</button>
+        <button onClick={onSettings}>הגדרות חיבור</button>
       </div>
     </aside>
   )

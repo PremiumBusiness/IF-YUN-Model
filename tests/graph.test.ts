@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { examples, makeExample, blankProject } from '../src/data/examples'
+import { examples, makeExample } from './fixtures/legacyProjects'
+import { blankProject } from '../src/data/emptyProject'
 import { layout, geometry, wrapText } from '../src/utils/layoutEngine'
 import { routesFor } from '../src/utils/routing'
 import { validateProject, validateGenerated } from '../src/utils/validate'

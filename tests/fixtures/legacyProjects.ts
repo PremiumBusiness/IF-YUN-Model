@@ -3,8 +3,8 @@ import {
   type FlowEdge,
   type Project,
   type Kind,
-} from '../types/flowchart'
-import { layout } from '../utils/layoutEngine'
+} from '../../src/types/flowchart'
+import { layout } from '../../src/utils/layoutEngine'
 
 type SampleNode = [string, Kind, string, string?, string?, string?]
 type SampleEdge = [string, string, string?]
@@ -164,18 +164,6 @@ export function makeExample(id: string): Project {
     nodes: layout(nodes, edges, 'TB'),
     edges,
     specification: item.specification,
-    exampleId: item.id,
-    transparent: false,
-  }
-}
-export function blankProject(): Project {
-  return {
-    version: 1,
-    title: 'תרשים ללא שם',
-    direction: 'TB',
-    nodes: [],
-    edges: [],
-    specification: '',
     transparent: false,
   }
 }

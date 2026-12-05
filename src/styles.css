@@ -456,8 +456,7 @@ textarea {
   margin: 0 0 8px;
 }
 .field-row > span,
-.filename,
-.sample-count {
+.filename {
   font-size: 12px;
   color: #687e90;
 }
@@ -520,32 +519,10 @@ textarea {
 .spec-editor:focus-visible {
   outline: none;
 }
-.spec-editor:empty:before {
-  content: attr(data-placeholder);
-  color: #718393;
-  pointer-events: none;
-}
 .spec-editor ul,
 .spec-editor ol {
   padding-right: 20px;
   list-style: disc;
-}
-.load-example {
-  width: max-content;
-  max-width: 100%;
-  font-size: 13px;
-  font-weight: 550;
-  color: #42617a;
-  margin: 9px 0 11px;
-  padding: 2px 0;
-  gap: 6px;
-}
-.load-example:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.load-example svg:last-child {
-  margin-inline-start: 1px;
 }
 .primary,
 .secondary {
@@ -867,9 +844,6 @@ textarea {
   outline: none;
   background: transparent;
 }
-.refine-bar input::placeholder {
-  color: #62788a;
-}
 .refine-bar:focus-within {
   border-color: #94b0c5;
 }
@@ -1067,83 +1041,6 @@ textarea {
   line-height: 1.65;
   font-size: 15px;
   margin: 0 0 16px;
-}
-.blank-project,
-.sample-card {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.blank-project {
-  width: 100%;
-  background: #f7fafb;
-  justify-content: flex-start;
-  padding: 12px;
-  gap: 12px;
-  margin-bottom: 13px;
-}
-.blank-project span {
-  text-align: right;
-}
-.blank-project strong,
-.blank-project small {
-  display: block;
-}
-.blank-project small {
-  color: var(--muted);
-  font-size: 13px;
-}
-.sample-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.sample-card {
-  background: linear-gradient(150deg, #f7fafc, #fff 75%);
-  align-items: flex-start;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 4px;
-  padding: 16px 13px;
-  text-align: right;
-}
-.sample-card:hover,
-.blank-project:hover {
-  border-color: #98b0c2;
-  box-shadow: var(--shadow);
-}
-.sample-icon {
-  display: grid;
-  place-items: center;
-  background: #e8f2f0;
-  color: #337b70;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  margin-bottom: 11px;
-}
-.sla .sample-icon {
-  background: #fff0dd;
-  color: #9b672f;
-}
-.onboarding .sample-icon {
-  background: #f0eaf6;
-  color: #81639d;
-}
-.sample-category {
-  font-size: 12px;
-  color: #657b8a;
-}
-.sample-card strong {
-  font-size: 16px;
-}
-.sample-description {
-  font-size: 14px;
-  line-height: 1.5;
-  color: #526c80;
-  margin-bottom: 12px;
-}
-.sample-count {
-  margin-top: auto;
 }
 .settings-intro {
   align-items: flex-start;
@@ -1557,31 +1454,6 @@ textarea {
   .dialog {
     padding: 18px;
   }
-  .sample-grid {
-    grid-template-columns: 1fr;
-  }
-  .sample-card {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0 12px;
-    padding: 10px;
-  }
-  .sample-icon {
-    grid-row: 1/4;
-    margin: 0;
-    align-self: center;
-  }
-  .sample-category,
-  .sample-description,
-  .sample-count {
-    grid-column: 2;
-  }
-  .sample-description {
-    margin: 0;
-  }
-  .sample-count {
-    display: none;
-  }
   .toast {
     bottom: 30px;
   }
@@ -1598,4 +1470,68 @@ textarea {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+.primary.generate {
+  margin-top: 12px;
+}
+.refine-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  padding-inline-end: 9px;
+  border-inline-end: 1px solid var(--line);
+}
+.transfer-tools,
+.transfer-image,
+.transfer-link,
+.transfer-image a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.transfer-tools {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.transfer-link {
+  color: var(--ink);
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.transfer-link:hover,
+.transfer-image a:hover {
+  background: #f3f7fa;
+}
+.transfer-image {
+  margin-block-start: 12px;
+  font-size: 14px;
+}
+.transfer-image img {
+  width: 64px;
+  height: 56px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.transfer-image a {
+  width: fit-content;
+  text-decoration: underline;
+}
+.transfer-prompt {
+  margin: 14px 0;
+}
+.transfer-prompt summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+}
+.transfer-prompt textarea {
+  margin-top: 6px;
+  unicode-bidi: plaintext;
+}
+.reply-field {
+  font-family: ui-monospace, monospace;
 }

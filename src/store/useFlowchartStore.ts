@@ -1,18 +1,30 @@
 import { create } from 'zustand'
-import { makeExample } from '../data/examples'
+import { blankProject } from '../data/emptyProject'
+import { migrateLegacy } from '../utils/migrateLegacy'
 import { type Project, type Selection } from '../types/flowchart'
 import { validateProject } from '../utils/validate'
 
-export const STORAGE_KEY = 'if-yun.project.v1'
+export const STORAGE_KEY = 'if-yun.project.v2'
+const LEGACY_KEY = 'if-yun.project.v1'
 const MAX_HISTORY = 60
-let initial: Project
 export let initialNotice = ''
-try {
-  const raw = localStorage.getItem(STORAGE_KEY)
-  initial = raw ? validateProject(JSON.parse(raw)) : makeExample('service')
-} catch {
-  initial = makeExample('service')
-  initialNotice = 'הטיוטה המקומית לא נטענה. נפתח תרשים לדוגמה.'
+
+export async function restoreDraft() {
+  initialNotice = ''
+  try {
+    const current = localStorage.getItem(STORAGE_KEY)
+    const raw = current ?? localStorage.getItem(LEGACY_KEY)
+    if (raw === null) return
+    const parsed = validateProject(JSON.parse(raw))
+    const project = current === null ? await migrateLegacy(parsed) : parsed
+    useFlowchartStore.setState({
+      project,
+      saved: current !== null || save(project),
+    })
+  } catch {
+    initialNotice = 'לא ניתן היה לטעון את הטיוטה המקומית. נפתח תרשים ריק.'
+    useFlowchartStore.setState({ project: blankProject(), saved: false })
+  }
 }
 export interface Store {
   project: Project
@@ -45,13 +57,13 @@ function validSelection(project: Project, s: Selection) {
     : null
 }
 export const useFlowchartStore = create<Store>((set, get) => ({
-  project: initial,
+  project: blankProject(),
   past: [],
   future: [],
   selection: null,
   fit: 0,
   revision: 0,
-  saved: save(initial),
+  saved: true,
   select: (selection) => set({ selection }),
   change: (fn, fit = false) => {
     const s = get(),

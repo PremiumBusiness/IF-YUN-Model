@@ -118,7 +118,6 @@ export function validateProject(value: unknown): Project {
     version: 1,
     direction: data.direction as Project['direction'],
     specification: string(data.specification, LIMITS.text),
-    exampleId: data.exampleId == null ? undefined : string(data.exampleId, 60),
     transparent: data.transparent === true,
   }
 }

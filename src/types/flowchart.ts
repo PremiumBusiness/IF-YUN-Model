@@ -32,7 +32,6 @@ export interface Project {
   nodes: FlowNode[]
   edges: FlowEdge[]
   specification: string
-  exampleId?: string
   transparent: boolean
 }
 export type GeneratedGraph = {

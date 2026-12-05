@@ -24,12 +24,15 @@ export function AiRefineBar({
         <span className="refine-icon">
           <Sparkles size={19} />
         </span>
+        <label className="refine-label" htmlFor="refine-command">
+          עדכון בטקסט
+        </label>
         <input
+          id="refine-command"
           aria-label="הנחיה לעדכון התרשים"
           maxLength={4000}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="בקשו מה־AI לעדכן את התרשים…"
           disabled={busy || !enabled}
         />
         {busy ? (

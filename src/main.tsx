@@ -8,7 +8,11 @@ async function boot() {
     document.fonts.load('700 16px Heebo', 'תרשים'),
     document.fonts.load('400 13px Heebo', 'CRM'),
   ])
-  const { default: App } = await import('./App')
+  const [{ default: App }, { restoreDraft }] = await Promise.all([
+    import('./App'),
+    import('./store/useFlowchartStore'),
+  ])
+  await restoreDraft()
   createRoot(document.getElementById('root')!).render(<App />)
 }
 void boot()

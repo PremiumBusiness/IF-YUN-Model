@@ -80,6 +80,7 @@ const ariaLabels = {
   'minimap.ariaLabel': 'מפת התרשים',
 }
 type Props = {
+  reset: number
   onRefine: (v: string) => void
   busy: boolean
   onCancel: () => void
@@ -87,6 +88,7 @@ type Props = {
   notice: (s: string) => void
 }
 export function FlowCanvas({
+  reset,
   onRefine,
   busy,
   onCancel,
@@ -475,6 +477,7 @@ export function FlowCanvas({
             </div>
           </div>
           <AiRefineBar
+            key={reset}
             onSubmit={onRefine}
             enabled={!!p.nodes.length}
             busy={busy}

@@ -1,63 +1,60 @@
 import { useState } from 'react'
-import { Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react'
+import { Eye, EyeOff, KeyRound } from 'lucide-react'
 import { Dialog } from '../shared/Dialog'
-import { getKey, setKey, model } from '../../services/geminiConfig'
+import { model } from '../../services/openaiConfig'
+
 export function Settings({
+  hasKey,
   onClose,
   onSave,
 }: {
+  hasKey: boolean
   onClose: () => void
-  onSave: (message: string) => void
+  onSave: (key: string) => void
 }) {
-  const [key, setValue] = useState(''),
-    [show, setShow] = useState(false),
-    [error, setError] = useState('')
-  const save = (value: string) => {
-    try {
-      setKey(value)
-      onSave(
-        value
-          ? 'המפתח נשמר ללשונית זו.'
-          : getKey()
-            ? 'מפתח ההפעלה המוגדר פעיל.'
-            : 'המפתח הוסר. מצב הדגמה פעיל.',
-      )
-    } catch {
-      setError('שמירה מקומית חסומה בדפדפן זה.')
-    }
-  }
+  const [key, setValue] = useState('')
+  const [show, setShow] = useState(false)
+  const [error, setError] = useState('')
   return (
-    <Dialog title="הגדרות חיבור" onClose={onClose}>
+    <Dialog title="חיבור ל־ChatGPT" onClose={onClose}>
       <div className="settings-intro">
         <span className="section-icon">
           <KeyRound size={21} />
         </span>
         <div>
-          <strong>חיבור ל־Gemini</strong>
+          <strong>החשבון שלי ב־ChatGPT</strong>
           <p className="muted">
-            יצירה מאפיון או מתמונה ועריכת תרשים בהנחיה חופשית.
+            בעת יצירה או עדכון אפשר להעתיק את הבקשה לשיחה בחשבון הקיים ולהדביק
+            את התשובה בחזרה בעורך.
           </p>
         </div>
       </div>
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (key.trim()) save(key)
+          const value = key.trim()
+          if (!/^sk-[A-Za-z0-9_-]{12,}$/.test(value)) {
+            setError('יש להזין מפתח API אישי של OpenAI שמתחיל ב־sk-.')
+            return
+          }
+          onSave(value)
         }}
       >
-        <label className="field-label" htmlFor="gemini-key">
-          מפתח API אישי
+        <label className="field-label" htmlFor="openai-key">
+          מפתח OpenAI API לעבודה אוטומטית
         </label>
         <div className="key-input">
           <input
-            id="gemini-key"
+            id="openai-key"
             dir="ltr"
             autoComplete="off"
             spellCheck={false}
             type={show ? 'text' : 'password'}
             value={key}
-            placeholder={getKey() ? '••••••••••••••••' : 'AIza…'}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => {
+              setValue(e.target.value)
+              setError('')
+            }}
           />
           <button
             type="button"
@@ -69,12 +66,16 @@ export function Settings({
           </button>
         </div>
         <p className="help-text">
-          <ShieldCheck size={15} /> המפתח נשמר בלשונית זו עד לסגירתה. בעת בקשת
-          AI, האפיון או התמונה נשלחים ל־Google.
+          המפתח האישי פעיל בלשונית עד לרענון. האפיון או השרטוט נשלחים ישירות
+          ל־OpenAI בעת הבקשה. החיוב לפי חשבון ה־API.
         </p>
         <div className="settings-model">
-          <span>מודל מוגדר</span>
+          <span>מודל אוטומטי</span>
           <bdi>{model}</bdi>
+        </div>
+        <div className="settings-model">
+          <span>רמת חשיבה</span>
+          <strong>בינונית</strong>
         </div>
         {error && (
           <p role="alert" className="error-msg">
@@ -83,11 +84,15 @@ export function Settings({
         )}
         <div className="dialog-actions">
           <button className="primary" disabled={!key.trim()}>
-            שמירת מפתח
+            {hasKey ? 'החלפת מפתח' : 'הפעלת החיבור האוטומטי'}
           </button>
-          {getKey() && (
-            <button type="button" className="text-btn" onClick={() => save('')}>
-              הסרת מפתח מקומי
+          {hasKey && (
+            <button
+              type="button"
+              className="text-btn"
+              onClick={() => onSave('')}
+            >
+              ניתוק המפתח וחזרה לצ׳אט
             </button>
           )}
         </div>

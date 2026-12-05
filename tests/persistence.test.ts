@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest'
+import { makeExample } from './fixtures/legacyProjects'
 import { parseDocument } from '../src/utils/fileParser'
 it.each(['txt', 'md', 'csv', 'json'])(
   'imports a UTF-8 %s document',
@@ -25,6 +26,7 @@ it('undoes node and incident-edge deletion as one change and persists redo', asy
     removeSelected,
     STORAGE_KEY,
   } = await import('../src/store/useFlowchartStore')
+  store.getState().replace(makeExample('service'))
   const before = store.getState().project
   store.getState().select({ kind: 'node', id: 'check' })
   removeSelected()

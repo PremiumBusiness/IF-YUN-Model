@@ -1,3 +1,4 @@
+import { specificationGraph, beginsCondition } from './specification'
 import { uid, type FlowEdge, type Kind, type Project } from '../types/flowchart'
 import { validateGenerated } from '../utils/validate'
 
@@ -6,16 +7,25 @@ const node = (type: Kind, label: string) => ({id: uid('n'), type, label: clean(l
 const edge = (source: string, target: string): FlowEdge => ({id: uid('e'), source, target, label: '', dashed: false})
 
 export function localGraph(text: string, project: Project | null) {
-  if (!project) {
-    const steps = text.split(/(?:\n+|[.;]\s+|\s*(?:→|->)\s*|\s+ולאחר מכן\s+)/).map(clean).filter(Boolean)
-    const nodes = [node('start','התחלה'), ...steps.map(s => node('process', s.slice(0, 100))), node('end','סיום')]
-    steps.forEach((s,i) => { if(s.length > 100) nodes[i+1].details = s })
-    return validateGenerated({title: steps[0]?.slice(0,70),nodes,edges:nodes.slice(1).map((n,i)=>edge(nodes[i].id,n.id))})
-  }
+  if (!project) return specificationGraph(text)
   const find = (name: string) => {
     const found = project.nodes.filter(n => n.label === clean(name) || n.id === clean(name) || (clean(name)==='הסיום' && n.type==='end'))
     if(found.length !== 1) throw new Error('יש לציין שם צומת ייחודי כפי שהוא מופיע בתרשים.')
     return found[0]
+  }
+  const insertion = text.trim().match(/^(?:הוסף|הוסיפי|הוסיפו)\s+(?:תנאי|התניה|החלטה)(?:\s+לפני\s+([^:\n]+))?\s*:\s*([\s\S]+)$/)
+  const clause = insertion ? insertion[2] : text.trim()
+  if (beginsCondition(clause)) {
+    const ends = project.nodes.filter(n=>n.type==='end')
+    const anchor = insertion?.[1] ? find(insertion[1]) : ends.length === 1 ? ends[0] : undefined
+    if (!anchor) throw new Error('יש לציין היכן להוסיף את התנאי בנוסח ״הוסף תנאי לפני שם הצומת: אם…״.')
+    const part = specificationGraph(clause)
+    const start = part.nodes[0].id, end = part.nodes.at(-1)!.id
+    const entry = part.edges.find(e=>e.source===start)!.target
+    return validateGenerated({...project, nodes:[...project.nodes,...part.nodes.slice(1,-1)],edges:[
+      ...project.edges.map(e=>e.target===anchor.id ? {...e,target:entry}:e),
+      ...part.edges.filter(e=>e.source!==start).map(e=>e.target===end ? {...e,target:anchor.id}:e),
+    ]})
   }
   const link = text.match(/^(?:חבר|חברי|חברו)\s+(?:את )?(.+?)\s+(?:אל |ל[־-]?)(.+?)(?:\s+עם התווית (.+))?$/)
   if (link) {

@@ -9,3 +9,18 @@ it('creates, inserts, renames and removes without a service',()=>{
  expect(p.nodes.map(n=>n.label)).toEqual(['התחלה','קליטה','בדיקה','סיום'])
  expect(p.edges).toHaveLength(3)
 })
+it.each(['אם הבקשה תקינה, אשר. אחרת, דחה. תעד','האם הבקשה תקינה?\nכן: אשר\nלא: דחה\nתעד','במידה והבקשה תקינה אז אשר, אחרת דחה ולאחר מכן תעד'])('maps outcomes to separate paths and rejoins them: %s', text=>{
+ const graph=localGraph(text,null)
+ const n=(label:string)=>graph.nodes.find(n=>n.label===label)!
+ const targets=(id:string)=>graph.edges.filter(e=>e.source===id).map(e=>[e.label,e.target])
+ const d=graph.nodes.find(n=>n.type==='decision')!
+ expect(targets(d.id)).toEqual([['כן',n('אשר').id],['לא',n('דחה').id]])
+ for(const name of ['אשר','דחה']) expect(targets(n(name).id)).toEqual([['',n('תעד').id]])
+})
+it('adds a condition to an existing chart, with the omitted else continuing to its destination',()=>{
+ const p=mergeGenerated(blankProject(),localGraph('קליטה\nארכוב',null),false)
+ const g=localGraph('הוסף תנאי לפני ארכוב: אם חסר מסמך, בקש השלמה',p)
+ const d=g.nodes.find(n=>n.type==='decision')!
+ expect(g.edges.find(e=>e.source===d.id && e.label==='לא')?.target).toBe(p.nodes[2].id)
+ expect(g.edges.find(e=>e.source===p.nodes[1].id)?.target).toBe(d.id)
+})

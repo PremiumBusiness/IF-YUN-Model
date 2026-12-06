@@ -24,3 +24,13 @@ it('adds a condition to an existing chart, with the omitted else continuing to i
  expect(g.edges.find(e=>e.source===d.id && e.label==='לא')?.target).toBe(p.nodes[2].id)
  expect(g.edges.find(e=>e.source===p.nodes[1].id)?.target).toBe(d.id)
 })
+it('reads a continuous customer-service narrative with a shared closing action',()=>{
+ const g=localGraph('נציג מקבל בקשה ובודק האם כל המסמכים צורפו. אם כן, הנציג מאשר את הבקשה, ובמקרה ההפוך הוא מבקש השלמה, ובשני המקרים הוא מתעד את התוצאה.',null)
+ const d=g.nodes.find(n=>n.type==='decision')!
+ expect(d.label).toBe('האם כל המסמכים צורפו?')
+ for(const [label,action] of [['כן','הנציג מאשר את הבקשה'],['לא','הוא מבקש השלמה']]){
+   const id=g.nodes.find(n=>n.label===action)!.id
+   expect(g.edges).toContainEqual(expect.objectContaining({source:d.id,target:id,label}))
+   expect(g.edges).toContainEqual(expect.objectContaining({source:id,target:g.nodes.find(n=>n.label==='הוא מתעד את התוצאה')!.id}))
+ }
+})

@@ -1,7 +1,7 @@
 import { uid, type FlowEdge, type Kind } from '../types/flowchart'
 import { validateGenerated } from '../utils/validate'
 
-const condition = /^(?:(?:(?:המערכת|הנציג|המנהל)\s+)?(?:בודק(?:ת|ים)?|בדוק|בדיקה)\s+(?:האם|אם)\s+|במקרה של\s+|האם\s+|אם\s+|במידה\s+ש|במידה\s+ו|במקרה\s+ש|כאשר\s+|בתנאי\s+ש)/
+const condition = /^(?:(?:(?:המערכת|הנציג|המנהל)\s+)?(?:בודק(?:ת|ים)?|מוודא(?:ת|ים)?|בדוק|בדיקה)\s+(?:האם|אם)\s+|במקרה של\s+|האם\s+|אם\s+|במידה\s+ש|במידה\s+ו|במקרה\s+ש|כאשר\s+|בתנאי\s+ש)/
 const yes = /^(?:אם כן|במידה שכן|כן)(?:\s*[:：,–—-]\s*|\s+|$)/
 const no = /^(?:ואם לא|אם לא כן|אם לא|אחרת|ואחרת|במידה שלא|לא)(?:\s*[:：,–—-]\s*|\s+|$)/
 export const beginsCondition = (s: string) => condition.test(s.trim())
@@ -10,6 +10,11 @@ type Exit = { id: string; label: string }
 export function specificationGraph(text: string) {
   // Split explicit branch and continuation markers before consuming individual steps.
   const lines = text
+    .replace(/(?:,\s*|\s+)(?:ואז|ובהמשך|ומשם)\s+/g, '\n')
+    .replace(/(?:,\s*|\s+)ו(?=(?:בודק(?:ת|ים)?|מוודא(?:ת|ים)?)\s+(?:האם|אם)\s+)/g, '\n')
+    .replace(/(?:,\s*|\s+)ואם\s+(?!לא(?:[, :]|$))/g, '\nאם ')
+    .replace(/(?:,\s*|\s+)(?:ובמקרה ההפוך|במקרה ההפוך|ובמקרה אחר|במקרה אחר|ואם לאו)\s*[,–:—-]?\s+/g, '\nאחרת ')
+    .replace(/(?:,\s*|\s+)(?:ובשני המקרים|בשני המקרים|בכל מקרה)\s*[,–:—-]?\s+/g, '\n')
     .replace(/^\s*\d+[.)]\s+/gm,'')
     .replace(/,\s*(?=(?:ואם |אם |במידה ש|במידה ו|האם ))/g,'\n')
     .replace(/(^|\n)ואם (?!לא(?:[, :]|$))/g,'$1אם ')

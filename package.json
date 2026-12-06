@@ -19,6 +19,7 @@
     "@dagrejs/dagre": "^1.1.5",
     "@fontsource-variable/dm-sans": "^5.2.0",
     "@fontsource-variable/heebo": "^5.2.0",
+    "@mlc-ai/web-llm": "^0.2.89",
     "@xyflow/react": "^12.10.0",
     "html-to-image": "^1.11.13",
     "jspdf": "^4.2.0",

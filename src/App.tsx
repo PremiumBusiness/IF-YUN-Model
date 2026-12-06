@@ -20,6 +20,8 @@ import { Settings } from './components/workspace/Settings'
 import { ChatTransfer } from './components/workspace/ChatTransfer'
 import { blankProject } from './data/emptyProject'
 import type { GraphRequest } from './services/graphRequest'
+import { Dialog } from './components/shared/Dialog'
+import { analyseStory } from './services/storyAI'
 import { localGraph } from './services/localGraph'
 import { mergeGenerated } from './utils/mergeGenerated'
 import {
@@ -131,6 +133,39 @@ function Workspace() {
     setMobile(false)
     notice(refine ? 'התרשים עודכן.' : 'התרשים מוכן לעריכה.')
   }
+  const [choice,setChoice] = useState<Pending | null>(null)
+  const [analysisStatus,setAnalysisStatus] = useState('')
+  const [storyMode,setStoryMode] = useState(() => {
+    try { return localStorage.getItem('if-yun.story-mode') || '' } catch { return '' }
+  })
+  function choose(mode:string) {
+    setStoryMode(mode)
+    try { localStorage.setItem('if-yun.story-mode',mode) } catch { /* Private browsing */ }
+  }
+  async function processStory(job:Pending, useModel:boolean) {
+    const c=new AbortController()
+    controller.current=c
+    setBusy(true)
+    try {
+      if(useModel) {
+        try {
+          setAnalysisStatus('מכין את מודל השפה…')
+          const graph=await analyseStory(job.request,c.signal,setAnalysisStatus)
+          if(!c.signal.aborted) applyResult(job,graph)
+          return
+        } catch {
+          if(c.signal.aborted) return
+          const graph=localGraph(job.request.text,job.request.current)
+          if(useFlowchartStore.getState().revision !== job.revision) return
+          applyResult(job,graph)
+          notice('המודל לא היה זמין. התרשים נבנה באמצעות כללי הניתוח המקומיים.')
+          return
+        }
+      }
+      applyResult(job,localGraph(job.request.text, job.request.current))
+    } catch(error) { notice(error instanceof Error ? error.message : 'לא ניתן לנתח את האפיון.') }
+    finally { controller.current=null; setBusy(false); setAnalysisStatus('') }
+  }
   const ai = async (
     text: string,
     image: ImageInput | null,
@@ -145,12 +180,8 @@ function Workspace() {
     }
     if (!apiKey) {
       if (image) setPending(job)
-      else {
-        try { applyResult(job, localGraph(text, job.request.current)) }
-        catch (error) {
-          notice(error instanceof Error ? error.message : 'לא ניתן להחיל את השינוי.')
-        }
-      }
+      else if ('gpu' in navigator && !storyMode) setChoice(job)
+      else await processStory(job,storyMode==='model' && 'gpu' in navigator)
       return
     }
     const c = new AbortController()
@@ -330,6 +361,7 @@ function Workspace() {
           reset={reset}
           hasKey={!!apiKey}
           busy={busy}
+          analysisStatus={analysisStatus}
           onGenerate={(text, image) => void ai(text, image, false)}
           onAdd={add}
           onSettings={() => setSettings(true)}
@@ -355,6 +387,10 @@ function Workspace() {
           </button>
         </div>
       )}
+      {choice && <Dialog title="ניתוח הסיפור בעברית" onClose={()=>setChoice(null)}>
+        <p className="dialog-copy">מודל שפה יכול לקרוא את הסיפור ולזהות פעולות, תנאים וחלופות במכשיר שלך. בהפעלה הראשונה יורדו קובצי מודל בגודל של כגיגה־בייט. אפשר גם להשתמש מיד בניתוח לפי כללים.</p>
+        <div className="dialog-actions">{[['model','הורדת המודל וניתוח הסיפור'],['rules','ניתוח לפי כללים']].map(([mode,label])=><button key={mode} className={mode==='model'?'primary':'text-btn'} onClick={()=>{choose(mode);setChoice(null);void processStory(choice,mode==='model')}}>{label}</button>)}</div>
+      </Dialog>}
       {pending && (
         <ChatTransfer
           request={pending.request}
@@ -365,6 +401,8 @@ function Workspace() {
       {settings && (
         <Settings
           hasKey={!!apiKey}
+          storyMode={storyMode}
+          onStoryMode={choose}
           onClose={() => setSettings(false)}
           onSave={(key) => {
             controller.current?.abort()

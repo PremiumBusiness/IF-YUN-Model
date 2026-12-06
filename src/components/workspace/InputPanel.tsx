@@ -79,6 +79,7 @@ export function KindGlyph({ kind }: { kind: Kind }) {
 }
 type Tab = 'text' | 'file' | 'image'
 type Props = {
+  analysisStatus: string
   hasKey: boolean
   busy: boolean
   onGenerate: (text: string, image: ImageInput | null) => void
@@ -170,6 +171,7 @@ function TextEditor({
   )
 }
 export function InputPanel({
+  analysisStatus,
   hasKey,
   busy,
   onGenerate,
@@ -356,6 +358,7 @@ export function InputPanel({
                 <bdi>{fileName}</bdi>
               </span>
             )}
+            {tab === 'text' && <p className="help-text">אפשר לכתוב סיפור רציף. תארו מה קורה ומה משתנה בכל תוצאה.</p>}
             <TextEditor value={spec} onChange={setSpec} notify={notice} />
           </>
         ) : (
@@ -405,7 +408,7 @@ export function InputPanel({
           ) : (
             <Sparkles size={17} />
           )}{' '}
-          {busy ? 'מעבד את הבקשה…' : 'יצירת תרשים'}
+          {busy ? analysisStatus || 'מעבד את הבקשה…' : 'יצירת תרשים'}
         </button>
       </div>
       <section className="manual-section">

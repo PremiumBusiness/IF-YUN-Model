@@ -4,10 +4,13 @@ import { Dialog } from '../shared/Dialog'
 import { model } from '../../services/openaiConfig'
 
 export function Settings({
+  storyMode, onStoryMode,
   hasKey,
   onClose,
   onSave,
 }: {
+  storyMode:string
+  onStoryMode:(mode:string)=>void
   hasKey: boolean
   onClose: () => void
   onSave: (key: string) => void
@@ -16,7 +19,7 @@ export function Settings({
   const [show, setShow] = useState(false)
   const [error, setError] = useState('')
   return (
-    <Dialog title="חיבור ל־ChatGPT" onClose={onClose}>
+    <Dialog title="הגדרות ניתוח האפיון" onClose={onClose}>
       <div className="settings-intro">
         <span className="section-icon">
           <KeyRound size={21} />
@@ -29,6 +32,12 @@ export function Settings({
           </p>
         </div>
       </div>
+      <label className="field-label" htmlFor="story-mode">ניתוח טקסט ללא מפתח</label>
+      <select id="story-mode" className="input-field" value={storyMode} onChange={e=>onStoryMode(e.target.value)}>
+        <option value="">בחירה בעת יצירה</option>
+        <option value="model" disabled={!('gpu' in navigator)}>מודל שפה במכשיר · הורדה ראשונה כגיגה־בייט</option>
+        <option value="rules">כללי ניתוח מקומיים</option>
+      </select>
       <form
         onSubmit={(e) => {
           e.preventDefault()
